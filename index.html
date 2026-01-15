@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title id="header-title">Pomodoro Timer</title>
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
+  <!-- MDB -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/7.0.0/mdb.min.css" rel="stylesheet" />
+  <link rel="icon" href="./res/icons/clock.ico">
+  <style>
+    .h-3 {
+      height: 60px !important;
+    }
+
+    .hover-blue:hover {
+      background-color: #303f9f;
+      color: white;
+      cursor: pointer;
+    }
+
+    .bigFont {
+      font-size: 5rem;
+    }
+  </style>
+</head>
+
+<body class="container-fluid">
+  <div class="p-1 row">
+    <div class="col-lg-7 col-12 col-md-7">
+      <div class="row gap-2 p-1">
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2 d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(0.09)">
+          <div>00:05 </div>
+        </div>
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2 d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(5)">
+          <div>5:00 </div>
+        </div>
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2  d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(10)">
+          <div>10:00 </div>
+        </div>
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2  d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(15)">
+          <div>15:00 </div>
+        </div>
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2  d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(20)">
+          <div>20:00 </div>
+        </div>
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2  d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(25)">
+          <div>25:00 </div>
+        </div>
+        <div
+          class="border border-1 border-dark rounded h-3 h5 p-4 col-2 col-lg-2  d-flex justify-content-center align-items-center hover-blue"
+          onclick="setTimer(30)">
+          <div>30:00 </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5 col-md-7 col-12">
+      <div class="d-flex justify-content-center">
+        <div class="bigFont"><span id="timer">00:00</span></div>
+      </div>
+      <div class="d-flex justify-content-center">
+        <div class="btn btn-primary" onclick="playTimer()" id="play-btn"><span class="fas fa-play"></span></div>
+        <div class="btn btn-success d-none" onclick="resetTimer()" id="reset-btn"><span class="fas fa-refresh"></span></div>
+        <div class="btn btn-warning d-none" onclick="stopSound()" id="stopAlarm-btn"><span class="fas fa-bell"></span></div>
+      </div>
+    </div>
+  </div>
+</body>
+<script>
+  let originalTime = 0;
+  let timeLeft = 0;
+  let status = 0;
+  const soundFile = new Audio(`./res/sounds/alarm.mp3`);
+  soundFile.loop = false;
+
+  function viewCurrTime(value) {
+    let timeMin = Math.floor(value % 3600 / 60);
+    let timeSec = Math.floor(value % 3600 % 60);
+    document.getElementById('timer').innerHTML = `${String(timeMin).padStart(2, "0")}:${String(timeSec).padStart(2, "0")}`;
+  }
+  function timeCounter() {
+    setTimeout(() => {
+      timeLeft -= 1;
+      if (status == 1 && timeLeft > 0) {
+        viewCurrTime(timeLeft);
+        timeCounter();
+      }
+      if (status == 0 || timeLeft <= 0) {
+        timeLeft = 0; // stop and reset
+        viewCurrTime(timeLeft);
+        triggerNotification();
+        playSound();
+        toggleIcon('playAlarm');
+        focusWindow();
+
+      }
+    }, 1000);
+  }
+  function playSound(){
+    soundFile.play();
+  }
+  function focusWindow(){
+    win.on('show', () => { win.focus(); });
+    win.show();
+  }
+  function triggerNotification(){
+    console.log("trigger again");
+    new Notification('Pomodoro Timer!', {
+          title:"Pomodoro Timer",
+          body: 'Times Up, please check the app for more info !',
+          icon:"./res/icons/clock.ico"
+        });
+  }
+
+  function setTimer(timeValue) {
+    timeLeft = timeValue * 60;
+    originalTime = timeLeft;
+    viewCurrTime(timeLeft);
+  }
+  function playTimer() {
+    status = timeLeft == 0 ? 0 : 1;
+    if (status == 1) {
+      timeCounter();
+      toggleIcon('play');
+
+    }
+  }
+  function resetTimer() {
+    status = 0;
+    toggleIcon('reset');
+    stopSound();
+  }
+  function stopSound(){
+    viewCurrTime(originalTime);
+    toggleIcon('stopAlarm');
+    soundFile.pause();
+    soundFile.currentTime = 0;
+  }
+  function toggleIcon(type) {
+    if (type == 'play') {
+      document.getElementById('reset-btn').classList.remove("d-none");
+      document.getElementById("play-btn").classList.add("d-none");
+    } else if(type == 'reset') {
+      document.getElementById('play-btn').classList.remove("d-none");
+      document.getElementById("reset-btn").classList.add("d-none");
+    } else if(type == 'playAlarm'){
+      document.getElementById('reset-btn').classList.add("d-none");
+      document.getElementById("stopAlarm-btn").classList.remove("d-none");
+    } else if(type == 'stopAlarm'){
+      document.getElementById('reset-btn').classList.add("d-none");
+      document.getElementById("stopAlarm-btn").classList.add("d-none");
+      document.getElementById('play-btn').classList.remove("d-none");
+    }
+
+  }
+</script>
+
+</html>
